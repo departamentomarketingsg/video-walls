@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Wall - Panel de Administración</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .pantallas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .pantalla-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .pantalla-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .pantalla-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .pantalla-header h2 {
+            color: #333;
+            font-size: 20px;
+        }
+
+        .status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status.activo {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.inactivo {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .pantalla-info {
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+        }
+
+        .btn.secondary {
+            background: #6c757d;
+        }
+
+        .btn.secondary:hover {
+            background: #5a6268;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #videoFile {
+            border: 2px dashed #667eea;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .upload-progress {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #eee;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #667eea;
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Video Wall Manager</h1>
+            <p>Panel de administración de pantallas digitales</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Total Pantallas</h3>
+                <div class="value" id="totalPantallas">3</div>
+            </div>
+            <div class="stat-card">
+                <h3>Activas</h3>
+                <div class="value" style="color: #28a745;" id="pantallasActivas">3</div>
+            </div>
+            <div class="stat-card">
+                <h3>Inactivas</h3>
+                <div class="value" style="color: #dc3545;" id="pantallasInactivas">0</div>
+            </div>
+        </div>
+
+        <div class="pantallas-grid" id="pantallasGrid">
+            <!-- Las pantallas se cargarán aquí dinámicamente -->
+        </div>
+    </div>
+
+    <!-- Modal para subir video -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <h2>📤 Subir Video</h2>
+            <form id="uploadForm">
+                <div class="form-group">
+                    <label>Pantalla</label>
+                    <select id="pantallaSelect" required>
+                        <option value="">Selecciona una pantalla</option>
+                        <option value="vertical">TV Lobby Vertical</option>
+                        <option value="horizontal3">TV Piso 2</option>
+                        <option value="horizontal4">TV Recepción</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Archivo de Video (MP4)</label>
+                    <input type="file" id="videoFile" accept="video/mp4" required>
+                </div>
+                <div class="upload-progress" id="uploadProgress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill">0%</div>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Subir Video</button>
+                <button type="button" class="btn secondary" onclick="closeModal()">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Datos de ejemplo (en producción vendrían del servidor)
+        const pantallas = [
+            {
+                id: 'vertical',
+                nombre: 'TV Lobby Vertical',
+                punto_id: 'vertical',
+                orientacion: 'vertical',
+                version: '1.0',
+                activo: true,
+                ultimo_reporte: '06/02 21:19:45'
+            },
+            {
+                id: 'horizontal3',
+                nombre: 'TV Piso 2',
+                punto_id: 'horizontal3',
+                orientacion: 'horizontal',
+                version: '1.1',
+                activo: true,
+                ultimo_reporte: '06/02 21:20:12'
+            },
+            {
+                id: 'horizontal4',
+                nombre: 'TV Recepción',
+                punto_id: 'horizontal4',
+                orientacion: 'horizontal',
+                version: '1.2',
+                activo: true,
+                ultimo_reporte: '06/02 21:18:33'
+            }
+        ];
+
+        // Renderizar pantallas
+        function renderPantallas() {
+            const grid = document.getElementById('pantallasGrid');
+            grid.innerHTML = '';
+
+            pantallas.forEach(pantalla => {
+                const card = document.createElement('div');
+                card.className = 'pantalla-card';
+                card.innerHTML = `
+                    <div class="pantalla-header">
+                        <h2>${pantalla.nombre}</h2>
+                        <span class="status ${pantalla.activo ? 'activo' : 'inactivo'}">
+                            ${pantalla.activo ? 'ACTIVO' : 'INACTIVO'}
+                        </span>
+                    </div>
+                    <div class="pantalla-info">
+                        <div class="info-row">
+                            <span class="info-label">Punto ID:</span>
+                            <span class="info-value">${pantalla.punto_id}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Orientación:</span>
+                            <span class="info-value">${pantalla.orientacion}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Versión:</span>
+                            <span class="info-value">${pantalla.version}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Último reporte:</span>
+                            <span class="info-value">${pantalla.ultimo_reporte}</span>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="openUploadModal('${pantalla.id}')">
+                        📤 Subir Nuevo Video
+                    </button>
+                    <button class="btn secondary" onclick="verDetalles('${pantalla.id}')">
+                        📊 Ver Detalles
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openUploadModal(id) {
+            document.getElementById('uploadModal').classList.add('active');
+            if (id) {
+                document.getElementById('pantallaSelect').value = id;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('uploadModal').classList.remove('active');
+            document.getElementById('uploadForm').reset();
+            document.getElementById('uploadProgress').style.display = 'none';
+        }
+
+        function verDetalles(id) {
+            alert(`Ver detalles de: ${id}\n\n(Función en desarrollo)`);
+        }
+
+        // Manejar subida de archivo
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const pantallaId = document.getElementById('pantallaSelect').value;
+            const videoFile = document.getElementById('videoFile').files[0];
+            
+            if (!videoFile) {
+                alert('Por favor selecciona un video');
+                return;
+            }
+
+            // Mostrar progreso
+            document.getElementById('uploadProgress').style.display = 'block';
+            
+            // Simular subida (en producción esto sería una petición real)
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                document.getElementById('progressFill').style.width = progress + '%';
+                document.getElementById('progressFill').textContent = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    alert('✅ Video subido exitosamente!');
+                    closeModal();
+                }
+            }, 300);
+        });
+
+        // Cargar pantallas al iniciar
+        renderPantallas();
+    </script>
+</body>
+</html>
